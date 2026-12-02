@@ -11,7 +11,7 @@ type TravelContextValue = {
   paidFlags: boolean[]
   totalSpent: number
   toggleExpense: (index: number) => void
-  addExpense: () => void
+  addExpense: (record?: Expense) => void
   savedDestinations: string[]
   toggleSaved: (city: string) => void
   selectedDestination: TravelDestination | null
@@ -42,9 +42,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
     setPaidFlags((current) => current.map((checked, itemIndex) => (itemIndex === index ? !checked : checked)))
   }
 
-  function addExpense() {
-    setExpenses((current) => [...current, { name: '其他开销', note: '待填写金额', price: 0, paid: false, icon: 'ticket' }])
-    setPaidFlags((current) => [...current, false])
+  function addExpense(record?: Expense) {
+    const next = record ?? { name: '其他开销', note: '待填写金额', price: 0, paid: false, icon: 'ticket' as const }
+    setExpenses((current) => [...current, next])
+    setPaidFlags((current) => [...current, next.paid])
   }
 
   function toggleSaved(city: string) {

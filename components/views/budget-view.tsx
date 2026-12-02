@@ -1,10 +1,13 @@
 'use client'
 
+import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, CreditCard, Luggage, Plane, Plus, Sparkles } from 'lucide-react'
 import { useTrip } from '@/components/trip-provider'
+import { ExpenseDialog } from '@/components/expense-dialog'
 
 export function BudgetView() {
   const { expenses, paidFlags, toggleExpense, addExpense, totalSpent, budget } = useTrip()
+  const [expenseDialogOpen, setExpenseDialogOpen] = useState(false)
   const remaining = Math.max(0, budget - totalSpent)
   const paidRate = Math.min(100, Math.round((totalSpent / budget) * 100))
   const perPerson = Math.round(totalSpent / 2)
@@ -20,7 +23,7 @@ export function BudgetView() {
         </div>
         <div className="page-intro-actions">
           <span className="date-line">预算总额 ¥ {budget.toLocaleString('zh-CN')}</span>
-          <button className="planner-entry-button" onClick={() => addExpense()}>添加一笔支出 <Plus size={14} /></button>
+          <button className="planner-entry-button" onClick={() => setExpenseDialogOpen(true)}>添加一笔支出 <Plus size={14} /></button>
         </div>
       </section>
 
@@ -28,7 +31,7 @@ export function BudgetView() {
         <div className="section-panel budget-panel">
           <div className="section-heading">
             <div><div className="section-kicker">ALL EXPENSES</div><h2>旅行费用清单</h2></div>
-            <button className="text-action" onClick={() => addExpense()}>添加支出 <ArrowUpRight size={14} /></button>
+            <button className="text-action" onClick={() => setExpenseDialogOpen(true)}>添加支出 <ArrowUpRight size={14} /></button>
           </div>
 
           <div className="budget-summary">
@@ -50,7 +53,7 @@ export function BudgetView() {
             ))}
           </div>
 
-          <button className="add-expense" onClick={() => addExpense()}><Plus size={14} /> 添加一笔支出</button>
+          <button className="add-expense" onClick={() => setExpenseDialogOpen(true)}><Plus size={14} /> 添加一笔支出</button>
         </div>
 
         <aside className="section-panel budget-side">
@@ -61,9 +64,18 @@ export function BudgetView() {
           <div className="budget-side-metric"><span>人均（2 人）</span><strong>¥ {perPerson.toLocaleString('zh-CN')}</strong></div>
           <div className="budget-side-metric"><span>每日（4 天）</span><strong>¥ {perDay.toLocaleString('zh-CN')}</strong></div>
           <p className="budget-note">按 4 天 3 夜估算，机票差不多占了一半，早点订能省下不少。点左边的条目可以切换“已确认”状态。</p>
-          <button className="budget-side-action" onClick={() => addExpense()}><Sparkles size={14} /> 记一笔新的花费</button>
+          <button className="budget-side-action" onClick={() => setExpenseDialogOpen(true)}><Sparkles size={14} /> 记一笔新的花费</button>
         </aside>
       </div>
+
+      <ExpenseDialog
+        open={expenseDialogOpen}
+        onClose={() => setExpenseDialogOpen(false)}
+        onSave={(expense) => {
+          addExpense(expense)
+          setExpenseDialogOpen(false)
+        }}
+      />
     </div>
   )
 }

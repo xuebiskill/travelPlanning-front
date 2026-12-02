@@ -29,6 +29,8 @@ export type Expense = {
   price: number
   paid: boolean
   icon: ExpenseIcon
+  category?: string
+  date?: string
 }
 
 export type ItineraryDay = {
