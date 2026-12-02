@@ -11,7 +11,7 @@ const TripMap = dynamic(() => import('@/components/trip-map-client').then((modul
 })
 
 export function RouteView() {
-  const { setChatOpen } = useTrip()
+  const { openAi } = useTrip()
 
   return (
     <div className="dashboard-content route-page">
@@ -23,7 +23,7 @@ export function RouteView() {
         </div>
         <div className="page-intro-actions">
           <span className="date-line"><CalendarDays size={13} /> 6 月 18 日 — 21 日 · 4 天 3 夜</span>
-          <button className="planner-entry-button" onClick={() => setChatOpen(true)}>让 AI 补充行程 <ArrowRight size={14} /></button>
+          <button className="planner-entry-button" onClick={() => openAi('帮我推荐 3–5 个适合这趟行程的景点')}>让 AI 补充行程 <ArrowRight size={14} /></button>
         </div>
       </section>
 
@@ -31,7 +31,7 @@ export function RouteView() {
         <div className="section-panel map-panel">
           <div className="section-heading">
             <div><div className="section-kicker">ON THE MAP</div><h2>把旅程，画在地图上</h2></div>
-            <button className="text-action" onClick={() => setChatOpen(true)}>询问路线 <ArrowUpRight size={14} /></button>
+            <button className="text-action" onClick={() => openAi('帮我看看这条路线怎么安排更顺')}>询问路线 <ArrowUpRight size={14} /></button>
           </div>
           <TripMap />
         </div>
@@ -39,7 +39,7 @@ export function RouteView() {
         <div className="section-panel itinerary-panel">
           <div className="section-heading">
             <div><div className="section-kicker">YOUR DAYS</div><h2>每日行程</h2></div>
-            <button className="text-action" onClick={() => setChatOpen(true)}>查看全部行程 <ArrowUpRight size={14} /></button>
+            <button className="text-action" onClick={() => openAi('帮我按天补充这趟行程的景点')}>查看全部行程 <ArrowUpRight size={14} /></button>
           </div>
           <div className="itinerary-list">
             {itinerary.map((item) => (
@@ -50,7 +50,7 @@ export function RouteView() {
               </article>
             ))}
           </div>
-          <button className="add-day" onClick={() => setChatOpen(true)}><Plus size={14} /> 用 AI 补充行程</button>
+          <button className="add-day" onClick={() => openAi('帮我补充几个适合这趟行程的景点')}><Plus size={14} /> 用 AI 补充行程</button>
         </div>
       </section>
     </div>

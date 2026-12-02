@@ -6,7 +6,7 @@ import { useTrip } from '@/components/trip-provider'
 import { destinations } from '@/lib/travel-data'
 
 export function OverviewView() {
-  const { totalSpent, budget, setPlannerOpen, setChatOpen, setChatInput } = useTrip()
+  const { totalSpent, budget, openAi } = useTrip()
 
   return (
     <div className="dashboard-content">
@@ -18,7 +18,7 @@ export function OverviewView() {
         </div>
         <div className="page-intro-actions">
           <span className="date-line"><CalendarDays size={13} /> 2026 年 6 月 · 夏</span>
-          <button className="planner-entry-button" onClick={() => setPlannerOpen(true)}>规划一场旅行 <ArrowRight size={14} /></button>
+          <button className="planner-entry-button" onClick={() => openAi()}>规划一场旅行 <ArrowRight size={14} /></button>
           <button className="invite-button" onClick={() => navigator.clipboard?.writeText(window.location.href)}>邀请旅伴</button>
         </div>
       </section>
@@ -31,7 +31,7 @@ export function OverviewView() {
               className="hero-more"
               aria-label="咨询稻城行程建议"
               title="咨询这趟行程"
-              onClick={() => { setChatInput('帮我看看稻城亚丁的行程还有哪些准备事项'); setChatOpen(true) }}
+              onClick={() => { openAi('第一次去，想看看历史和建筑，帮我推荐 3–5 个景点') }}
             >
               ···
             </button>
@@ -59,7 +59,7 @@ export function OverviewView() {
         <div className="quick-stat"><span className="stat-icon green"><MapPin size={16} /></span><span><small>已规划目的地</small><strong>{destinations.length} <em>个地点</em></strong></span></div>
         <div className="quick-stat"><span className="stat-icon sand"><Wallet size={16} /></span><span><small>本次行程预算</small><strong>¥ {budget.toLocaleString('zh-CN')} <em>元总额</em></strong></span></div>
         <div className="quick-stat"><span className="stat-icon coral"><Clock3 size={16} /></span><span><small>已确认花费</small><strong>¥ {totalSpent.toLocaleString('zh-CN')} <em>元</em></strong></span></div>
-        <button className="stat-ai" onClick={() => setChatOpen(true)}><span className="ai-spark"><Sparkles size={16} /></span><span><small>点击获取目的地建议</small><strong>问 AI 规划下一站 <ArrowRight size={13} /></strong></span></button>
+        <button className="stat-ai" onClick={() => openAi()}><span className="ai-spark"><Sparkles size={16} /></span><span><small>点击获取目的地建议</small><strong>问 AI 推荐下一站 <ArrowRight size={13} /></strong></span></button>
       </div>
 
       <section className="overview-links" aria-label="进入其余页面">
@@ -89,7 +89,7 @@ export function OverviewView() {
           <h2>还没想好怎么排？</h2>
           <p>打开行程规划器，先选目的地和景点，再让 AI 按地理位置排成每日路线。</p>
         </div>
-        <button className="planner-entry-button" onClick={() => setPlannerOpen(true)}>开始排路线 <Plus size={14} /></button>
+        <button className="planner-entry-button" onClick={() => openAi('第一次去，想先看经典景点，帮我按 3 天安排。')}>开始排路线 <Plus size={14} /></button>
       </section>
     </div>
   )

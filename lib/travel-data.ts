@@ -119,16 +119,18 @@ export const destinations: TravelDestination[] = [
 ]
 
 export const localGuides: LocalGuide[] = [
-  { title: '高原海子徒步', place: '四川 · 稻城亚丁', details: '2–8 位 · 6 小时', image: '/images/cn-hero-plateau.jpg', prompt: '帮我规划一趟稻城亚丁的高原徒步旅行' },
-  { title: '滩涂摄影小环线', place: '福建 · 霞浦', details: '1–6 位 · 4 小时', image: '/images/cn-xiapu.jpg', prompt: '帮我安排一趟霞浦滩涂摄影之旅' },
-  { title: '篁岭晒秋慢行', place: '江西 · 婺源', details: '2–10 位 · 5 小时', image: '/images/cn-wuyuan.jpg', prompt: '帮我规划一趟婺源篁岭晒秋的旅行' },
-  { title: '遇龙河竹筏漂流', place: '广西 · 阳朔', details: '2–4 位 · 3 小时', image: '/images/cn-yangshuo.jpg', prompt: '帮我规划一趟阳朔遇龙河竹筏旅行' },
+  { title: '高原海子徒步', place: '四川 · 稻城亚丁', details: '2–8 位 · 6 小时', image: '/images/cn-hero-plateau.jpg', prompt: '喜欢自然风光和徒步，帮我推荐 3–5 个适合的景点' },
+  { title: '滩涂摄影小环线', place: '福建 · 霞浦', details: '1–6 位 · 4 小时', image: '/images/cn-xiapu.jpg', prompt: '喜欢摄影和日落，帮我推荐 3–5 个适合拍照的景点' },
+  { title: '篁岭晒秋慢行', place: '江西 · 婺源', details: '2–10 位 · 5 小时', image: '/images/cn-wuyuan.jpg', prompt: '喜欢古村和慢节奏，帮我推荐 3–5 个适合慢走的景点' },
+  { title: '遇龙河竹筏漂流', place: '广西 · 阳朔', details: '2–4 位 · 3 小时', image: '/images/cn-yangshuo.jpg', prompt: '喜欢山水和轻松节奏，帮我推荐 3–5 个适合的景点' },
 ]
 
-export const suggestions = [
-  '想去一个适合慢下来的江南古镇',
-  '帮我规划稻城亚丁 5 日高原之旅',
-  '两个人预算 8000 元，国内去哪里？',
+/** AI 推荐面板里的快捷需求，点一下填入输入框 */
+export const aiPrompts = [
+  '第一次来，帮我挑经典景点',
+  '喜欢历史和博物馆',
+  '想多吃点本地小吃',
+  '带孩子，行程别太赶',
 ]
 
 export const initialExpenses: Expense[] = [

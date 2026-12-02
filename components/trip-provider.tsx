@@ -2,12 +2,8 @@
 
 import { createContext, useContext, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useChat } from '@ai-sdk/react'
-import { DefaultChatTransport } from 'ai'
 import { TRIP_BUDGET, initialExpenses } from '@/lib/travel-data'
 import type { Expense, TravelDestination } from '@/lib/travel-data'
-
-type ChatState = ReturnType<typeof useChat>
 
 type TravelContextValue = {
   budget: number
@@ -21,15 +17,10 @@ type TravelContextValue = {
   selectedDestination: TravelDestination | null
   openDestination: (destination: TravelDestination) => void
   closeDestination: () => void
-  chat: ChatState
-  chatOpen: boolean
-  setChatOpen: (open: boolean) => void
-  chatInput: string
-  setChatInput: (value: string) => void
-  submitChat: (text?: string) => void
-  plannerOpen: boolean
-  setPlannerOpen: (open: boolean) => void
-  generateRoute: (prompt: string) => void
+  aiOpen: boolean
+  aiDraft: string
+  openAi: (message?: string) => void
+  closeAi: () => void
 }
 
 const TravelContext = createContext<TravelContextValue | null>(null)
@@ -39,10 +30,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const [paidFlags, setPaidFlags] = useState(() => initialExpenses.map((item) => item.paid))
   const [savedDestinations, setSavedDestinations] = useState<string[]>(['稻城亚丁'])
   const [selectedDestination, setSelectedDestination] = useState<TravelDestination | null>(null)
-  const [chatOpen, setChatOpen] = useState(false)
-  const [plannerOpen, setPlannerOpen] = useState(false)
-  const [chatInput, setChatInput] = useState('')
-  const chat = useChat({ transport: new DefaultChatTransport({ api: '/api/chat' }) })
+  const [aiOpen, setAiOpen] = useState(false)
+  const [aiDraft, setAiDraft] = useState('')
 
   const totalSpent = useMemo(
     () => expenses.reduce((sum, item, index) => sum + (paidFlags[index] ? item.price : 0), 0),
@@ -70,17 +59,14 @@ export function TripProvider({ children }: { children: ReactNode }) {
     setSelectedDestination(null)
   }
 
-  function submitChat(text = chatInput) {
-    if (!text.trim() || chat.status !== 'ready') return
-    chat.sendMessage({ text: text.trim() })
-    setChatInput('')
+  function openAi(message = '') {
+    setAiDraft(message)
+    setAiOpen(true)
   }
 
-  function generateRoute(prompt: string) {
-    if (chat.status !== 'ready') return
-    chat.sendMessage({ text: prompt })
-    setPlannerOpen(false)
-    setChatOpen(true)
+  function closeAi() {
+    setAiOpen(false)
+    setAiDraft('')
   }
 
   return (
@@ -97,15 +83,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
         selectedDestination,
         openDestination,
         closeDestination,
-        chat,
-        chatOpen,
-        setChatOpen,
-        chatInput,
-        setChatInput,
-        submitChat,
-        plannerOpen,
-        setPlannerOpen,
-        generateRoute,
+        aiOpen,
+        aiDraft,
+        openAi,
+        closeAi,
       }}
     >
       {children}

@@ -13,7 +13,9 @@ import {
   LockKeyhole,
   MapPin,
   Phone,
+  RefreshCw,
   Route,
+  ShieldCheck,
   Sparkles,
   UserRound,
 } from 'lucide-react'
@@ -96,7 +98,43 @@ export function AuthScreen() {
   const [showConfirm, setShowConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
+  const [captchaImage, setCaptchaImage] = useState('')
+  const [captchaUuid, setCaptchaUuid] = useState('')
+  const [captchaInput, setCaptchaInput] = useState('')
+  const [captchaLoading, setCaptchaLoading] = useState(false)
+  const [captchaError, setCaptchaError] = useState('')
   const redirectTimer = useRef<number | null>(null)
+
+  /** 拉一张新验证码：后端 /user/code 返回 base64 图片 + uuid */
+  async function loadCaptcha() {
+    setCaptchaLoading(true)
+    setCaptchaError('')
+    setCaptchaInput('')
+    try {
+      const response = await fetch('/api/auth/code', { cache: 'no-store' })
+      const body = (await response.json()) as {
+        code?: number
+        msg?: string
+        data?: { code?: string; uuId?: string }
+      }
+      if (!response.ok || body.code !== 1 || !body.data?.code || !body.data.uuId) {
+        throw new Error(body.msg || '验证码加载失败')
+      }
+      setCaptchaImage(body.data.code)
+      setCaptchaUuid(body.data.uuId)
+    } catch (error) {
+      setCaptchaImage('')
+      setCaptchaUuid('')
+      setCaptchaError(error instanceof Error ? error.message : '验证码加载失败')
+    } finally {
+      setCaptchaLoading(false)
+    }
+  }
+
+  /* 登录模式需要验证码；从注册/找回密码切回登录时重新拉一张 */
+  useEffect(() => {
+    if (mode === 'login') void loadCaptcha()
+  }, [mode])
 
   /* 记住的账号回填；卸载时清掉跳转定时器 */
   useEffect(() => {
@@ -141,6 +179,8 @@ export function AuthScreen() {
     if (mode === 'login') {
       if (!account.trim()) return '请输入用户名'
       if (!password) return '请输入密码'
+      if (!captchaUuid) return '验证码未加载，请点击验证码刷新'
+      if (!captchaInput.trim()) return '请输入图形验证码'
       return null
     }
 
@@ -176,7 +216,7 @@ export function AuthScreen() {
 
     const action = mode
     const payload = action === 'login'
-      ? { username: account.trim(), password }
+      ? { username: account.trim(), password, code: captchaInput.trim(), uuId: captchaUuid }
       : action === 'register'
         ? { username: account.trim(), password, phone: phone.trim() }
         : { phone: phone.trim(), newPassword, confirmPassword }
@@ -199,6 +239,7 @@ export function AuthScreen() {
 
       if (!response.ok || body.code !== 1) {
         setNotice({ tone: 'error', text: body.msg?.trim() || failureText(response.status) })
+        if (action === 'login') void loadCaptcha()
         return
       }
 
@@ -226,6 +267,7 @@ export function AuthScreen() {
       redirectTimer.current = window.setTimeout(() => window.location.assign('/'), 700)
     } catch {
       setNotice({ tone: 'error', text: failureText(502) })
+      if (action === 'login') void loadCaptcha()
     } finally {
       setBusy(false)
     }
@@ -352,6 +394,47 @@ export function AuthScreen() {
                 </button>
               </span>
             </label>
+
+            {mode === 'login' && (
+              <div className="auth-field">
+                <span className="auth-label">图形验证码 <small>2 分钟内有效</small></span>
+                <div className="auth-captcha-row">
+                  <span className="auth-input-wrap">
+                    <ShieldCheck size={16} />
+                    <input
+                      name="captcha"
+                      value={captchaInput}
+                      onChange={(event) => setCaptchaInput(event.target.value.replace(/\s/g, ''))}
+                      placeholder="输入图中验证码"
+                      autoComplete="off"
+                      inputMode="text"
+                      maxLength={6}
+                      aria-label="图形验证码"
+                    />
+                  </span>
+                  <div className="auth-captcha-box">
+                    <button
+                      type="button"
+                      className="auth-captcha-image"
+                      onClick={() => void loadCaptcha()}
+                      aria-label="刷新验证码"
+                      disabled={captchaLoading}
+                    >
+                      {captchaImage ? <img src={captchaImage} alt="图形验证码，点击刷新" /> : <span>{captchaLoading ? '加载中…' : '点击加载'}</span>}
+                    </button>
+                    <button type="button" className="auth-captcha-refresh" onClick={() => void loadCaptcha()} disabled={captchaLoading}>
+                      <RefreshCw size={11} /> 换一张
+                    </button>
+                  </div>
+                </div>
+                {captchaError && (
+                  <p className="auth-hint is-error">
+                    {captchaError}
+                    <button type="button" className="auth-text-link" onClick={() => void loadCaptcha()}>重试</button>
+                  </p>
+                )}
+              </div>
+            )}
 
             {mode !== 'login' && (
               <label className="auth-field">

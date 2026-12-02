@@ -14,7 +14,7 @@ const NAV_ITEMS = [
 
 export function SiteNav() {
   const pathname = usePathname()
-  const { setChatOpen } = useTrip()
+  const { openAi, aiOpen } = useTrip()
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`))
 
@@ -40,8 +40,8 @@ export function SiteNav() {
 
       <div className="site-nav-actions">
         <span className="site-weather"><Sun size={14} /> 稻城 12°</span>
-        <button className="site-icon-button" aria-label="帮助" onClick={() => setChatOpen(true)}><CircleHelp size={17} /></button>
-        <button className="site-ai-button" onClick={() => setChatOpen(true)}><Sparkles size={14} /> <span>AI 规划</span></button>
+        <button className="site-icon-button" aria-label="打开 AI 景点推荐" onClick={() => openAi()}><CircleHelp size={17} /></button>
+        <button className={`site-ai-button ${aiOpen ? 'is-active' : ''}`} onClick={() => openAi()}><Sparkles size={14} /> <span>AI 对话</span></button>
         <Link className={`site-avatar ${pathname === '/profile' ? 'is-active' : ''}`} href="/profile" aria-label="打开个人主页">
           <span>林</span>
           <ChevronDown size={13} />
